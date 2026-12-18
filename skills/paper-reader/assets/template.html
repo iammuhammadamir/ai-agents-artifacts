@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: contents list on the left, one reading column; our own notes carry the accent, the paper does not */
+:root{
+  --bg:#f4f6f7; --panel:#ffffff; --ink:#16242b; --muted:#566871; --line:#cfd8dc; --accent:#b03a0a;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#10181c;--panel:#18242a;--ink:#e6eef1;--muted:#9db0b8;--line:#33464f;--accent:#fb923c;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#10181c;--panel:#18242a;--ink:#e6eef1;--muted:#9db0b8;--line:#33464f;--accent:#fb923c;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
+a{color:inherit;text-decoration-color:var(--muted);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr)}
+.side{border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow-y:auto;padding:24px 18px;font-size:.88rem;line-height:1.4}
+.side summary{font-weight:600;cursor:pointer}
+.side ul{list-style:none;margin:0;padding:0 0 0 14px}
+.side details>ul{padding:10px 0 0}
+.side li{margin:7px 0}
+.side a{text-decoration:none;color:var(--muted)}
+.side a:hover,.side a[aria-current]{color:var(--ink);text-decoration:underline}
+.side .own>a{color:var(--accent)}
+.side a[aria-current]{font-weight:600}
+main{min-width:0}
+article{max-width:860px;margin:0 auto;padding:32px 28px 80px}
+h1,h2,h3{line-height:1.25;text-wrap:balance;font-weight:600;scroll-margin-top:16px}
+h1{font-size:1.9rem;margin:0 0 16px}
+h2{font-size:1.35rem;margin:44px 0 12px}
+h3{font-size:1.08rem;margin:30px 0 10px}
+p,article li{max-width:70ch}
+hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+code{font-family:var(--font-mono);font-size:.92em}
+.tw{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem}
+/* pandoc sets column widths on long tables */
+th,td{text-align:left;padding:6px 18px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500}
+math[display="block"]{overflow-x:auto;overflow-y:hidden;padding:6px 0;margin:14px 0}
+figure{margin:20px 0}
+img{max-width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line)}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.notes{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin:0 0 18px;font-size:.94rem}
+.notes span{color:var(--muted)}
+.notes ul{margin:2px 0 0;padding:0;list-style:none}
+.notes a{color:var(--accent);text-decoration-color:currentColor}
+.crumbs{font-size:.9rem;color:var(--muted);margin-bottom:20px}
+.framed{display:flex;flex-direction:column;height:100vh}
+.framed .crumbs{margin:0;padding:14px 20px;border-bottom:1px solid var(--line)}
+.framed iframe{flex:1;width:100%;border:0;min-height:0}
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px 18px}
+  article{padding:24px 18px 60px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<div class="side"><details open id="contents"><summary>Contents</summary>
+<ul><li><a href="#home">{{TITLE}}</a></li>{{NAV}}</ul></details></div>
+<main>{{VIEWS}}</main>
+</div>
+<script>
+const views=[...document.querySelectorAll('[data-view]')], root=document.documentElement;
+const contents=document.getElementById('contents'), narrow=matchMedia('(max-width:860px)');
+if(narrow.matches) contents.open=false;
+function theme(f){try{const t=root.dataset.theme,d=f.contentDocument.documentElement;if(t)d.dataset.theme=t;else delete d.dataset.theme}catch(e){}}
+function show(){
+  const h=location.hash.slice(1)||'home', el=document.getElementById(h);
+  const view=views.find(v=>v.dataset.view===h)||(el&&el.closest('[data-view]'))||views[0];
+  views.forEach(v=>v.hidden=v!==view);
+  const f=view.querySelector('iframe[data-src]');
+  if(f&&!f.src){f.addEventListener('load',()=>theme(f));f.src=f.dataset.src}
+  document.querySelectorAll('.side a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+  if(narrow.matches) contents.open=false;
+  if(el&&view.contains(el)) el.scrollIntoView(); else if(location.hash) view===views[0]?scrollTo(0,0):(narrow.matches?view.scrollIntoView():scrollTo(0,0));
+}
+addEventListener('hashchange',show);
+new MutationObserver(()=>document.querySelectorAll('iframe[src]').forEach(theme)).observe(root,{attributes:true,attributeFilter:['data-theme']});
+show();
+</script>
+<script>
+{{COMMENTS_JS}}
+</script>
+</body>
+</html>

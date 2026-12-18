@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REPLACE: the one idea</title>
+<style>
+/* Starter for one-idea explainers. Colours match the home page; keep using the variables so dark mode works. */
+:root{--bg:#f4f6f7;--panel:#fff;--ink:#16242b;--muted:#566871;--line:#cfd8dc;--accent:#b03a0a;--font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181c;--panel:#18242a;--ink:#e6eef1;--muted:#9db0b8;--line:#33464f;--accent:#fb923c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10181c;--panel:#18242a;--ink:#e6eef1;--muted:#9db0b8;--line:#33464f;--accent:#fb923c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-body)}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 8px}
+p{max-width:66ch}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin:18px 0}
+.stage svg{display:block;width:100%;height:auto}
+.bar{display:flex;gap:10px;align-items:center;margin-top:12px}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#count{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>REPLACE: the one idea, as a plain sentence</h1>
+<p>REPLACE: why this step exists, in one or two sentences.</p>
+<div class="stage">
+  <svg id="pic" viewBox="0 0 600 200" role="img" aria-label="REPLACE: what the picture shows"></svg>
+  <p id="say"></p>
+  <div class="bar"><button id="prev">Back</button><button id="next">Next</button><span id="count"></span></div>
+</div>
+<script>
+// One entry per step: what to say, and what to draw. Example steps, replace them.
+const steps = [
+  {say: 'REPLACE: what goes in.', draw: () => '<circle cx="80" cy="100" r="30" fill="var(--accent)"/>'},
+  {say: 'REPLACE: what changes.', draw: () => '<rect x="250" y="70" width="60" height="60" fill="var(--accent)"/>'},
+];
+const $ = id => document.getElementById(id);
+let i = 0;
+function show() {
+  $('pic').innerHTML = steps[i].draw(); $('say').textContent = steps[i].say;
+  $('count').textContent = `Step ${i + 1} of ${steps.length}`;
+  $('prev').disabled = i === 0; $('next').disabled = i === steps.length - 1;
+}
+$('prev').onclick = () => { i--; show(); };
+$('next').onclick = () => { i++; show(); };
+show();
+</script>
+</main>
+</body>
+</html>
